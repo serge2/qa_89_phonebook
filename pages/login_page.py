@@ -1,4 +1,3 @@
-from selenium.common import NoSuchElementException, TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
@@ -44,3 +43,12 @@ class LoginPage:
             return True
         except TimeoutError:
             return False
+
+    def get_alert_text(self):
+        alert = WebDriverWait(self.driver, 10).until(
+            expected_conditions.alert_is_present()
+        )
+        return alert.text
+
+    def accept_alert(self):
+        self.driver.switch_to.alert.accept()
