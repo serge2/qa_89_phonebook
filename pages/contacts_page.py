@@ -10,6 +10,7 @@ class ContactsPage(BasePage):
     # CONTACT_CARDS = (By.CSS_SELECTOR, ".contact-item_card__2SOIM")
     CONTACT_CARDS = (By.CLASS_NAME, "contact-item_card__2SOIM")
     EDIT_BUTTON = (By.XPATH, "//button[normalize-space()='Edit']")
+    REMOVE_BUTTON = (By.XPATH, "//button[normalize-space()='Remove']")
 
     EDIT_NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='Name']")
     EDIT_LAST_NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='Last Name']")
@@ -27,6 +28,9 @@ class ContactsPage(BasePage):
 
     def contact_card_count(self, phone):
         return len(self.driver.find_elements(By.XPATH, f"//h3[text()='{phone}']"))
+
+    def total_contact_card_count(self):
+        return len(self.driver.find_elements(*self.CONTACT_CARDS))
 
     def contact_card_visible(self, phone):
         locator = (By.XPATH, f"//h3[text()='{phone}']")
@@ -55,3 +59,20 @@ class ContactsPage(BasePage):
     def contact_name_for_phone(self, phone):
         card = self.driver.find_element(By.XPATH, f"//h3[text()='{phone}']/..")
         return card.find_element(By.TAG_NAME, "h2").text
+
+    def remove_curren_contact(self):
+        self.click(self.REMOVE_BUTTON)
+        count_before = self.total_contact_card_count()
+        WebDriverWait(self.driver, 5).until(
+            lambda driver: self.total_contact_card_count() == count_before - 1
+        )
+
+    def open_first_contact(self):
+        cards = self.driver.find_elements(*self.CONTACT_CARDS)
+        first_card = cards[0]
+        first_card.click()
+
+    def remove_all_contacts(self):
+        while self.total_contact_card_count() > 0:
+            self.open_first_contact()
+            self.remove_curren_contact()
